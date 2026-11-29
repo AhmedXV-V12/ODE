@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.1 - 2026-11-29
+
+Fixed
+- `text_area`: a click without a drag left an empty selection behind, so
+  the second letter typed after the click replaced the first one
+  ("My first" became "y first"), and Backspace/Delete could leave a wrong
+  selection on screen. A click now selects nothing, and typing,
+  Backspace and Delete always end the selection. Test:
+  `test_text_area_click_then_type`.
+
 ## 2.0.0 - 2026-11-27
 
 ODE becomes its own project. Everything from 1.0 is kept and still works

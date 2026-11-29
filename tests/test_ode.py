@@ -332,6 +332,28 @@ def test_text_area_mouse_and_read_only(ode, screen):
     assert t.text == "abc\ndef"
 
 
+def test_text_area_click_then_type(ode):
+    """A click (no drag) must not leave a selection behind: before 2.0.1 the
+    second typed letter replaced the first ("My" -> "y")."""
+    t = M.text_area("", rect=(0, 0, 400, 200))
+    t.focused = True
+    p = (t._inner().x + 40, t._inner().y + 10)
+    run(t, [ev(pygame.MOUSEBUTTONDOWN, pos=p, button=1), ev(pygame.MOUSEBUTTONUP, pos=p, button=1)])
+    assert t.selection() is None
+    run(t, [typed("My first")])
+    assert t.text == "My first"
+    assert t.selection() is None
+    # the same after a click inside existing text, and with Backspace / Delete
+    t.text = "abcdef"
+    p = (t._inner().x + t._measure("abc"), t._inner().y + 10)
+    run(t, [ev(pygame.MOUSEBUTTONDOWN, pos=p, button=1), ev(pygame.MOUSEBUTTONUP, pos=p, button=1)])
+    assert t.cursor == (0, 3)
+    run(t, [key(pygame.K_BACKSPACE), typed("X"), typed("Y")])
+    assert t.text == "abXYdef" and t.selection() is None
+    run(t, [key(pygame.K_DELETE), typed("Z")])
+    assert t.text == "abXYZef" and t.selection() is None
+
+
 def test_text_area_tab_and_max_len(ode):
     t = M.text_area("", rect=(0, 0, 300, 100), tab_inserts=True, max_len=6)
     t.focused = True

@@ -38,7 +38,7 @@ import pygame
 from pygame import font  # noqa: F401  (kept from 1.0)
 from datetime import datetime
 
-__version__ = "2.0.0"
+__version__ = "2.0.1"
 __all__ = [
     "ODE", "shapes", "text_field", "apps_mODE", "mouse", "Tools",
     "theme", "anim", "mix", "rtl", "is_rtl", "clipboard_get", "clipboard_put",
@@ -1861,6 +1861,8 @@ class text_area(widget):
                 return None
         self._snapshot()
         self._delete_selection()
+        # typing ends any selection, also the empty one a click leaves behind
+        self.anchor = None
         r, c = self.cursor
         before, after = self.lines[r][:c], self.lines[r][c:]
         parts = s.split("\n")
@@ -1931,6 +1933,8 @@ class text_area(widget):
             return None
         if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
             self._dragging = False
+            if self.anchor == self.cursor:
+                self.anchor = None      # a click without a drag selects nothing
             return None
         if event.type == pygame.MOUSEWHEEL and self.hovered:
             lh = self._line_h()
@@ -1999,6 +2003,7 @@ class text_area(widget):
                 self.cursor = (r - 1, prev)
             else:
                 return None
+            self.anchor = None
             self._changed()
             return "changed"
         if k == pygame.K_DELETE and not self.read_only:
@@ -2013,6 +2018,7 @@ class text_area(widget):
                 self.lines[r] += self.lines.pop(r + 1)
             else:
                 return None
+            self.anchor = None
             self._changed()
             return "changed"
         if k == pygame.K_LEFT:
